@@ -27,6 +27,8 @@ copy.disableCopy: true
 
 默认情况下，盒⼦模型为 W3C 标准盒⼦模型
 
+<!-- more -->
+
 ### 标准盒模型
 
 - 盒⼦总宽度 = `width` + `padding` + `border` + `margin`
