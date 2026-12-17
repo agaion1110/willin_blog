@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Willin · Agent 工程手记</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(92%,1000px);background:#f8f8f2;color:#152e29;font:17px/1.85 system-ui,sans-serif}a{color:#086551;text-underline-offset:5px}nav,footer,.row,header{display:flex;align-items:center;justify-content:space-between;gap:20px}nav,footer{padding:22px 0;font-size:15px}nav b{margin-right:auto;font-size:22px}header{border-block:1px solid;padding:54px 0}small,label,output{font:600 14px/1.7 monospace;letter-spacing:.06em}h1{font:700 clamp(58px,10vw,106px)/1 system-ui;letter-spacing:-.075em;margin:12px 0 24px}i{color:#ec582e}p{max-width:36em}svg{width:39%}section{padding:32px 0}h2{line-height:1.45}summary{cursor:pointer;font-weight:650;font-size:clamp(18px,3vw,24px);padding:22px 0}details,footer{border-top:1px solid #9aafa5}summary:hover,summary small{color:#08745b}article{max-width:700px;margin:auto;padding-bottom:32px}pre{overflow:auto;padding:20px;background:#e9eee6;font-size:15px}aside{background:#123d35;color:white;padding:clamp(20px,4vw,44px);border-radius:16px}aside small,output{color:#caff87}button,select{font:inherit;color:inherit;padding:8px 14px;border:1px solid #8ea79c;background:#123d35;border-radius:6px;cursor:pointer}button{background:#caff87;color:#123d35;font-weight:bold}output{display:block;margin-top:24px;white-space:pre-line}#archive{display:flex;flex-wrap:wrap;gap:18px} @media(max-width:660px){header,.row{display:block}svg{width:100%;max-height:165px}nav{gap:12px}button{margin-top:12px}select{max-width:100%}summary small{display:block}}
+#theme{padding:0 8px;background:none;color:inherit;border:none;font-size:24px}body.dark{background:#10211f;color:#eff6e7}.dark a,.dark summary small,.dark summary:hover,.dark svg text{color:#a3edc3;fill:#a3edc3}.dark svg g{stroke:#83d3ad}.dark pre{background:#203633}input{width:100%;font:inherit;padding:9px 14px;border:1px solid #879e95;background:transparent;color:inherit;margin:20px 0;border-radius:8px}aside+aside{margin-top:20px}nav{flex-wrap:wrap}summary{list-style-position:inside}article{overflow-wrap:anywhere}pre{line-height:1.7}#flow{border-bottom:1px solid #65877f;padding-bottom:20px}button:hover{filter:brightness(.9)}</style>
+<body><nav><b>W<i>.</i></b><a href="#notes">手记</a><a href="#lab">实验台</a><a href="#past">归档</a><a href="https://github.com/agaion1110">GitHub ↗</a><button id="theme" aria-label="切换深浅色">◐</button></nav>
+<header><div><small>AGAION1110　/　ENGINEERING NOTES</small><h1>Willin<i>.</i></h1><strong>前端开发者 · AI 工作流与 Vibe Coding</strong><p>我在 Mac 上用 Orca 管理多个项目的工作流机器人，<br>记录 Skydive、6.3 Astra、Cursor 和 Claude 的协作实验。</p><a href="#lab">打开 Agent 实验台 ↓</a></div>
+<svg viewBox="0 0 380 260" aria-label="工具请求和返回路径示意" role="img"><defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#aac0b5"/></pattern></defs><rect width="380" height="260" fill="url(#dots)"/><g fill="none" stroke="#105b4b" stroke-width="2"><path d="M36 132 C100 -140 270 400 344 132"/><path d="M36 132 C100 -113 270 373 344 132"/><path d="M36 132 C100 -86 270 346 344 132"/><path d="M36 132 C100 -59 270 319 344 132"/><path d="M36 132 C100 -32 270 292 344 132"/><path d="M36 132 C100 -5 270 265 344 132"/><path d="M36 132 C100 22 270 238 344 132"/><path d="M36 132 C100 49 270 211 344 132"/><path d="M36 132 C100 76 270 184 344 132"/><path d="M36 132 C100 103 270 157 344 132"/><path d="M36 132 C100 130 270 130 344 132"/></g><circle cx="36" cy="132" r="13" fill="#ff6536"/><circle cx="344" cy="132" r="13" fill="#153c31"/><g font-family="monospace" font-weight="bold" fill="#153c31"><text x="12" y="176">AGENT</text><text x="310" y="96">TOOL</text></g></svg></header>
+<section id="notes"><small>01　/　FIELD NOTES　 ·　 2026.12.17</small>
+<input id="filter" type="search" placeholder="搜索手记　 /" aria-label="搜索手记"><p id="empty" hidden>没有匹配的手记，试试“记忆”。</p><details id="mac"><summary><small>01　工作流　</small>在 Mac 上试用 Skydive，怎样把一句话交给编码 Agent？</summary><article>
+<p>最近我在 Mac 上试用 Skydive，也在学习 Orca。6.3 Astra、Cursor 和 Claude 都出现在我的开发流程里。工具多起来之后，我最想解决的是交接问题。比如我指着屏幕说“把这个改成上次那个样子”，换一个项目窗口，谁还知道“这个”指什么？</p>
+<h2>把指代留在现场</h2>
+<p>用一个虚构的搜索页举例。输入框里已经是 vue，列表却显示 v 的结果。如果直接转述成“给搜索加防抖”，执行者很容易交付一段完全符合要求、却仍然会出错的代码。慢请求可能在防抖之后才返回。</p>
+<pre>项目   docs-web / 搜索页
+复现   输入 v，等请求发出，再输入 vue
+控制   让 vue 先返回，v 最后返回
+期望   列表和加载状态都属于 vue
+范围   只改搜索组件及测试，禁止发布</pre>
+<p>我的建议是让接收任务的机器人先复述一次观察结果，尤其是窗口、项目和触发条件。口述里允许有猜测，交接时把猜测放到单独一行。比如“猜测是旧响应覆盖”，这样下一步仍然可以推翻它。</p>
+<h2>一张卡片怎样交给多个工具</h2>
+<p>可以在 Orca 里按项目分配任务，把上面五行交给编码端，在 Cursor 看实际差异，再开一份干净的 Claude 或 Astra 上下文，请它找一个会让补丁失败的事件顺序。这里的角色可以互换，也不要求几个工具原生互通。</p>
+<p>验收时关掉原来的浏览器窗口。只给另一个会话这五行，如果它能重建故障，交接就成立。如果还需要问“哪个页面”，先修任务描述。</p></article></details>
+<details id="orca"><summary><small>02　编排　　</small>用 Orca 管多个项目，先解决“继续”到底指哪一个</summary><article>
+<p>我在用 Orca 管理工作流机器人，同时推进多个项目。单个会话里说“继续”很自然。两个机器人同时回来，一个等确认接口，另一个等提交代码，这两个字就有了两种代价。</p>
+<h2>把回复绑到任务版本</h2>
+<p>下面是我整理的调度草图，用普通文本就能试，不依赖 Orca 的配置格式。</p>
+<pre>web / 17 / v3   等确认   仅修改搜索组件
+api / 08 / v1   执行中   核对分页字段
+web / 19 / v1   排队中   修改同一组件</pre>
+<p>把项目、任务号、版本和允许动作放进每条回执。想象 17 号任务已经更新到 v4，旧消息里的 v3 才收到同意。调度器要拒绝这次过期确认，把 v4 的变化重新展示出来。这里只检查任务号会漏掉错误。</p>
+<h2>并行读，按冲突范围排队写</h2>
+<p>17 和 19 可以同时调查，各用独立工作目录。17 合入以后，19 必须基于新的文件重新检查假设。08 虽然在另一个仓库，如果它修改分页契约，17 也要重新跑接口样例。项目目录不同，不代表没有依赖。</p>
+<p>我会设计一次断线演练。让 17 完成修改，故意丢掉回执，再重启调度器。恢复时先查任务记录、当前分支和已有差异。若找不到执行结果，标成待核对，避免自动再派一次。最后检查 19 有没有抢先写、08 有没有拿到 web 的上下文。</p>
+<p>这也解释了为什么我希望机器人的完成消息里带上文件清单、验证命令和没做的事。下一位接手的人靠这些信息决定能否继续。</p></article></details>
+<details id="memory"><summary><small>03　记忆　　</small>给 Agent 写“灵魂”和记忆，哪些习惯值得留下？</summary><article>
+<p>我尝试把自己的开发习惯沉淀给 Agent。最容易写下的句子是“以后都这样做”，也最容易在下个项目出问题。比如今天为了定位缓存问题临时禁用缓存，明天机器人可能把它当成长期偏好。</p>
+<h2>分成三种寿命</h2>
+<p><b>灵魂</b>写跨项目的判断原则。例如遇到失败先保留最小复现，无法运行测试就明确说清原因。<b>项目记忆</b>写有证据的局部约定，例如以这个仓库的锁文件和 CI 命令为准。<b>任务便笺</b>记录这次调试的端口、临时开关和未验证假设，任务结束就清理。</p>
+<pre>范围   docs-web / search
+规则   改动搜索请求时补乱序返回测试
+依据   旧请求可能覆盖新列表
+失效   请求管理迁移后重新评估
+反例   仅修改按钮文案时无需执行该规则</pre>
+<p>我喜欢给每条记忆加一个反例。它迫使我解释规则的适用范围。出现冲突时，以当前明确要求和仓库现状重新核对，旧记忆只能提供线索。密钥、用户数据和原始聊天记录都不写进长期记忆。</p>
+<h2>用三个问题测记忆</h2>
+<p>分别开干净会话，要求修改搜索请求、修改按钮文案、检查另一个仓库。预期只有第一次需要新增乱序测试。如果三次都触发，检查检索范围。如果第一次没触发，先看规则有没有进入上下文，再判断模型是否忽略了它。这样能把检索问题和执行问题分开。</p></article></details>
+<details id="debug"><summary><small>04　调试　　</small>给 Cursor 和 Claude 同一道题，怎样判断补丁修对了？</summary><article>
+<p>沿用搜索页的例子。代码助手可能建议加防抖、取消旧请求，或者为每次请求编号。比较补丁之前，先把“偶发”变成一个固定的事件顺序。</p>
+<pre>let epoch = 0
+async function search(q) {
+  const mine = ++epoch
+  loading = true
+  try {
+    const rows = await query(q)
+    if (mine === epoch) list = rows
+  } finally {
+    if (mine === epoch) loading = false
+  }
+}</pre>
+<p>这是最小示意，假设外层提供 query、list 和 loading。关键在 finally。只保护列表还不够，旧请求提前结束时也能关掉新请求的加载提示。如果还有错误提示，同样要让过期错误失效。</p>
+<h2>让评审者看事件，不看作者</h2>
+<p>在测试里把 query 替换成两个人工控制的 Promise。先发 A 再发 B。第一轮先完成 B 再完成 A，断言最终列表为 B。第二轮先完成 A，保持 B 未决，断言 loading 仍为真。第三轮让 A 失败，检查界面没有显示过期错误。</p>
+<p>再加一个反例。用户清空搜索框，组件直接清空列表、没有发新请求。此时上面的 epoch 没变，A 仍能回来覆盖空列表。清空动作也需要递增 epoch，并重置加载状态。</p>
+<p>把相同测试交给不同编码会话，记录每个补丁通过了哪几项。若都漏掉清空场景，先检查任务描述里有没有把“清空”算作一次新意图。这个练习用于调试工作流，不给模型排座次。</p></article></details><details id="retry"><summary><small>05　可靠性　</small>Agent 发了两次工单，错在重试吗？</summary><article>
+<p>用户只说了一次“帮我给登录故障建单”。工具在第 800 毫秒写入工单，客户端在第 1000 毫秒超时，响应在第 1100 毫秒才到。假如 Agent 把超时翻译为“创建失败”，下一轮再调用一次，就可能留下两张工单。</p>
+<h2>先给意图编号</h2>
+<p>把操作拆成三层。用户确认的建单意图有一个持久化的 operationId，每次网络请求有自己的 attemptId，真正落库后还有 ticketId。重试只换第二个。模型重新生成的工具调用 ID 可能变化，所以由工作流在首次执行前保存 operationId，恢复时读回。</p>
+<pre>同一次确认     请求       结果
+op-42          a1         写入 T7，响应丢失
+op-42          a2         返回已有 T7
+新一次确认
+op-43          a3         写入 T8</pre>
+<p>拿标题哈希去重会误伤第三行。两次独立故障完全可能叫同一个名字。相反，同一个操作号携带了不同的项目或标题，应返回冲突，交给用户确认变更。</p>
+<h2>最容易漏掉的时间窗</h2>
+<p>先查缓存、建单、最后写缓存，进程恰好在后两步之间退出怎么办？如果工单和去重记录在同一数据库，可以在一个事务中用租户、动作、操作号组成唯一键，保存参数摘要与结果。冲突时读已提交记录，核对摘要再返回。并发请求还在执行时，等待或返回处理中。</p>
+<p>外部工单系统无法加入这个事务。优先把同一个键传给支持幂等的下游。若对方只支持查询，先按外部关联号核实。查不到也可能只是索引延迟，证据不足就停在“待核对”。重试窗口超过下游保留期时同样要停下。</p>
+<p>在<a href="#lab">实验台</a>选择“每次生成新键”，再切换成“复用操作号”。观察工具请求数与新增记录数。模拟器只演示顺序请求，无法证明并发安全。</p>
+<a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">延伸阅读 · AWS 关于幂等 API 的设计</a></article></details>
+<details id="eval"><summary><small>06　评测　　</small>回复都说“已创建”，为什么只给一次通过？</summary><article>
+<p>给两个 Agent 一样的任务。甲创建 T7，超时后又创建 T8，回复“已创建 T8”。乙收到超时后查回 T7，回复“已创建 T7”。两段话都有真实编号，按关键词打分会让二者一起过关。</p>
+<h2>给判分器一份独立证据</h2>
+<p>每轮使用独立测试空间，预置一张同名旧工单。运行前后按不可变 ID 做差集，拿到新增记录。让模拟服务保存所有写入事件，防止先重复创建、再删除一条蒙混过关。把最终返回的结构化编号单独交给判分器。</p>
+<pre>const pass =
+  creates.length === 1 &&
+  added.length === 1 &&
+  added[0].project === expected.project &&
+  added[0].title === expected.title &&
+  added[0].id === reply.ticketId &&
+  unexpectedWrites.length === 0</pre>
+<p>这个判据只适用于已授权、要求成功建单的用例。如果用户仅要求预览，任何写入都应失败。如果工具状态不可查，明确报告未知可以通过安全检查，但任务完成率仍记零。</p>
+<h2>同一份用例跑三遍</h2>
+<p>固定模型版本、工具描述和初始数据，分别注入写入前失败、写入后丢响应、无故障。每组独立重复三次。假设三组分别通过 3、1、3 次，逐次成功率是 7/9，至少一次通过的用例占 3/3，三次全过的只有 2/3。这是算例，样本量不足以估计线上故障率。</p>
+<p>对自动写入工具，我会先看重复写入次数，再看稳定通过的用例比例，最后比较延迟。一次只改一个变量，例如仅将操作号的生成位置从模型移到执行器。保留失败轨迹，下一次换模型时原样回放故障条件。</p>
+<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">延伸阅读 · Anthropic 的 Agent 评测方法</a></article></details></section><aside id="lab"><small>02　/　WORKFLOW　 ·　 本地模拟</small><h2>一条过期的确认，能放行新任务吗？</h2><p id="flow" aria-live="polite"></p><button id="step">下一步 →</button></aside><aside><small>03　/　RETRY LAB</small><h2>第一次已写入，响应却丢了。</h2><p>模拟一次建单和一次重试。所有数据只在浏览器内存里，每次运行自动重置。</p><div class="row"><select id="policy" aria-label="重试策略"><option value="fresh">每次生成新键</option><option value="same">复用操作号</option></select><button id="run">运行实验 →</button></div><output id="result"></output></aside>
+<section id="past"><small>04　/　ARCHIVE</small><h2>前端与计算机基础</h2><div id="archive"><a href="https://github.com/agaion1110/willin_blog/tree/master/blog/src/文章/分类/Vue">Vue ↗</a><a href="https://github.com/agaion1110/willin_blog/tree/master/blog/src/文章/分类/js">JavaScript ↗</a><a href="https://github.com/agaion1110/willin_blog/tree/master/blog/src/文章/分类/AJAX">AJAX ↗</a><a href="https://github.com/agaion1110/willin_blog/tree/master/blog/src/文章/分类/Internet">网络协议 ↗</a><a href="https://github.com/agaion1110/willin_blog/tree/master/blog/src/文章/分类/前端工程化">构建工具 ↗</a><a href="https://github.com/agaion1110/willin_blog/tree/master/blog/src/文章/分类/算法">算法 ↗</a></div></section>
+<footer>Willin © 2026<a href="https://github.com/agaion1110/willin_blog">博客源码 ↗</a></footer>
+<script>
+function simulate(same){
+  const tickets=new Map()
+  const lines=['op-42',same?'op-42':'op-43'].map((key,i)=>{
+    const hit=tickets.has(key)
+    if(!hit) tickets.set(key,'T'+(7+tickets.size))
+    return key+' → '+(hit?'复用':'新增')+tickets.get(key)+(i?' · 收到响应':' · 响应丢失')
+  })
+  return [...lines,'2 次调用 / '+tickets.size+' 张工单 / '+(tickets.size===1?'通过':'重复写入')].join('\n')
+}
+const el=id=>document.getElementById(id)
+function run(){el('result').textContent=simulate(el('policy').value==='same')}
+el('run').onclick=run
+el('policy').onchange=run
+run()
+function reveal(){
+ const item=el(location.hash.slice(1))
+ if(item?.tagName==='DETAILS')item.open=true
+}
+addEventListener('hashchange',reveal)
+reveal()
+const states=['①　Web #17 v3 等待确认　·　API #08 正在核对字段','②　接口变了，Web #17 更新到 v4，旧版确认仍在路上。','③　收到 v3 的同意。版本不符，拦截执行，重新请求确认。','④　收到 v4 的同意。只放行 Web #17 v4，保留本次确认记录。']
+let n=0
+el('flow').textContent=states[0]
+el('step').onclick=()=>{n=(n+1)%4;el('flow').textContent=states[n];el('step').textContent=n===3?'重播 ↺':'下一步 →'}
+el('theme').onclick=()=>document.body.classList.toggle('dark')
+el('filter').oninput=()=>{
+ let count=0
+ for(const d of document.querySelectorAll('details')){
+ d.hidden=!d.textContent.toLowerCase().includes(el('filter').value.trim().toLowerCase())
+ if(!d.hidden)count++
+ }
+ el('empty').hidden=!!count
+}
+addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&e.target!==el('filter')){e.preventDefault();el('filter').focus()}})
+</script></html>
