@@ -9,7 +9,7 @@
 <header><div class="intro"><div class="eyebrow">FRONTEND　/　AGENT SYSTEMS</div><h1>Willin<i>.</i></h1><strong>写界面，也调试智能体。</strong><p>在 Mac 上用 Orca 编排多个项目，记录我和 Skydive、Astra、Cursor、Claude 的协作。</p><a href="#notes">阅读工程手记　↓</a></div>
 <canvas tabindex="0" aria-label="三维粒子雕塑，拖动或按方向键旋转"></canvas>
 <div class="controls"><span id="piece">01 / TREFOIL</span><div class="hint">DRAG TO ROTATE　·　拖动旋转</div><button id="shape">切换形态 ↗</button><button id="pause">暂停</button></div></header>
-<main><section id="notes"><div class="bar"><h2>Field notes<sup style="font:13px monospace"> 06</sup></h2><input id="filter" type="search" placeholder="搜索手记　 /" aria-label="搜索手记"></div><p id="empty" hidden>没有匹配的手记，试试“记忆”。</p><details id="mac"><summary><small>01　工作流　</small>在 Mac 上试用 Skydive，怎样把一句话交给编码 Agent？</summary><article>
+<main><section id="notes"><div class="bar"><h2>Field notes<sup style="font:13px monospace"> 07</sup></h2><input id="filter" type="search" placeholder="搜索手记　 /" aria-label="搜索手记"></div><p id="empty" hidden>没有匹配的手记，试试“记忆”。</p><details id="mac"><summary><small>01　工作流　</small>在 Mac 上试用 Skydive，怎样把一句话交给编码 Agent？</summary><article>
 <p>最近我在 Mac 上试用 Skydive，也在学习 Orca。6.3 Astra、Cursor 和 Claude 都出现在我的开发流程里。工具多起来之后，我最想解决的是交接问题。比如我指着屏幕说“把这个改成上次那个样子”，换一个项目窗口，谁还知道“这个”指什么？</p>
 <h2>把指代留在现场</h2>
 <p>用一个虚构的搜索页举例。输入框里已经是 vue，列表却显示 v 的结果。如果直接转述成“给搜索加防抖”，执行者很容易交付一段完全符合要求、却仍然会出错的代码。慢请求可能在防抖之后才返回。</p>
@@ -93,7 +93,91 @@ op-43          a3         写入 T8</pre>
 <h2>同一份用例跑三遍</h2>
 <p>固定模型版本、工具描述和初始数据，分别注入写入前失败、写入后丢响应、无故障。每组独立重复三次。假设三组分别通过 3、1、3 次，逐次成功率是 7/9，至少一次通过的用例占 3/3，三次全过的只有 2/3。这是算例，样本量不足以估计线上故障率。</p>
 <p>对自动写入工具，我会先看重复写入次数，再看稳定通过的用例比例，最后比较延迟。一次只改一个变量，例如仅将操作号的生成位置从模型移到执行器。保留失败轨迹，下一次换模型时原样回放故障条件。</p>
-<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">延伸阅读 · Anthropic 的 Agent 评测方法</a></article></details></section><div id="lab" class="bar"><h2>Playground</h2></div><div class="labs"><aside><small>02　/　WORKFLOW　 ·　 本地模拟</small><h2>一条过期的确认，能放行新任务吗？</h2><p id="flow" aria-live="polite"></p><button id="step">下一步 →</button></aside><aside><small>03　/　RETRY LAB</small><h2>第一次已写入，响应却丢了。</h2><p>模拟一次建单和一次重试。所有数据只在浏览器内存里，每次运行自动重置。</p><div class="row"><select id="policy" aria-label="重试策略"><option value="fresh">每次生成新键</option><option value="same">复用操作号</option></select><button id="run">运行实验 →</button></div><output id="result"></output></aside>
+<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">延伸阅读 · Anthropic 的 Agent 评测方法</a></article></details>
+<details id="first-agent"><summary><small>07　入门　　</small>过了三关，怎么还提示去第二关？用 JavaScript 做第一个 Agent</summary><article>
+<p>假设有个小游戏，一共四关，可以跳关。玩家发来一句话，“我明明过了三关，为什么还提示我去第二关？”</p>
+<p>如果只把“已通关 3 关”交给大模型，它很容易顺着你的直觉往下说，“应该去第 4 关，建议检查存档同步。”可把存档摊开一看，玩家过的是第 1、3、4 关。提示没错，根本不用查同步。</p>
+<p>这个例子很适合学 Agent。一句听起来很专业的回答，和一次真正查清问题的回答，中间差了什么？我把游戏后台里的一次查询简化成下面这个小实验。编号、关卡和存档都是虚构的，代码只读内存里的三条样例。</p>
+<h2>一、开发一个基础 Agent，先跑通一次查询</h2>
+<p>先写一个普通函数。把关卡按游玩顺序排好，找出第一个没出现在通关记录里的编号。假如页面只有一个“查进度”按钮，写到这里就够了。让用户自由提问以后，才多了一个有意思的问题。用户只说“我卡在哪了”，程序该先问编号，还是直接查？</p>
+<p>我把查询函数包装成工具，告诉模型它叫什么、能查什么、需要什么参数。模型每次可以回答用户，也可以发出一条结构化的调用请求。应用收到请求后检查参数，运行函数，再把结果带回下一次模型请求。把这几步连起来，就是这里的 Agent 循环。</p>
+<pre>用户     demo-a 最早漏了哪一关？
+模型     请求 readSave，参数 {"id":"demo-a"}
+程序     返回 {"found":true,"count":3,"first":2}
+模型     已过 3 关，最早没过的是第 2 关。</pre>
+<p>这是一条示意记录，模型的回答措辞可能不同。看最后一句之前，先看第三行。工具只返回总数时，过了 1、2、3 和过了 1、3、4 会得到完全相同的结果。无论怎么改提示词，模型都缺少区分这两份存档的证据。所以我把首个未通关的关卡算好，和总数一起返回。</p>
+<p><b>用 JavaScript 跑一遍。</b>在一个空目录里用 Node.js 22 安装依赖，把下面的代码保存为 demo.mjs。</p>
+<pre>npm init -y
+npm install ai@6 @ai-sdk/openai-compatible@2 zod@4</pre>
+<p>在本机环境变量中配置你有权使用的模型服务。MODEL_URL 填兼容 OpenAI Chat Completions 的 API 基础地址，MODEL_ID 填支持工具调用的模型名，MODEL_KEY 填密钥。只把密钥留在本机。运行时会向该服务发送问题和工具结果，可能产生调用费用，请使用示例数据。</p>
+<pre><code>import { ToolLoopAgent, tool, stepCountIs } from "ai"
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible"
+import { z } from "zod"
+
+const { MODEL_URL, MODEL_KEY, MODEL_ID } = process.env
+if (!MODEL_URL || !MODEL_KEY || !MODEL_ID) {
+  throw new Error("请先配置模型服务")
+}
+
+const provider = createOpenAICompatible({
+  name: "demo", baseURL: MODEL_URL, apiKey: MODEL_KEY
+})
+
+const saves = new Map([
+  ["demo-a", [1, 3, 4]],
+  ["demo-b", []],
+  ["demo-c", [1, 2, 3, 4]]
+])
+
+const readSave = tool({
+  description: "按玩家编号查询已通关数量和首个未通关的关卡",
+  inputSchema: z.object({ id: z.string().trim().min(1) }),
+  execute: async ({ id }) =&gt; {
+    const done = saves.get(id)
+    if (!done) return { found: false }
+    const first = [1, 2, 3, 4].find(n =&gt; !done.includes(n))
+    return { found: true, count: done.length, first: first ?? null }
+  }
+})
+
+const agent = new ToolLoopAgent({
+  model: provider(MODEL_ID),
+  instructions: [
+    "查进度必须使用 readSave，只用用户提供的编号。",
+    "缺编号就追问。查无此人和零通关要区分。",
+    "first 为 null 表示全部通关。工具失败时说明未知。"
+  ].join(""),
+  tools: { readSave },
+  stopWhen: stepCountIs(3)
+})
+
+const result = await agent.generate({
+  prompt: process.argv[2] || "demo-a 最早漏了哪一关？"
+})
+
+for (const step of result.steps) {
+  for (const t of step.toolResults) {
+    console.log(t.toolName, t.input, t.output)
+  }
+}
+console.log(result.text || "本轮未得到最终回答")</code></pre>
+<pre>node demo.mjs "demo-a 最早漏了哪一关？"</pre>
+<p>先看终端打印的工具名、参数和返回值。模型提出要查谁，AI SDK（开发工具包） 按 inputSchema 检查参数格式，再调用 execute。ToolLoopAgent 负责把结果交回模型。这里最多走三次模型生成步骤，一步可以请求多个工具。达到上限时，最后一步可能只留下工具结果，所以代码也处理了没有最终文字的情况。</p>
+<p>这个小例子刻意省掉了登录和数据库。接真实服务时，账号能查哪些数据由服务端根据登录身份决定。参数通过格式检查，只能说明它长得像个编号。即使模型选对了工具，程序仍要核对访问范围。</p>
+<h2>二、怎么学 Agent？让同一个例子出几次错</h2>
+<p>可以让 AI 写第一版代码。我会给自己留一件事，运行前先把预期写下来。尤其是哪些情况下，助手应该停下来问一句。</p>
+<pre>问题                         预期
+demo-b 过了几关？             账号存在，通关数为 0
+demo-x 过了几关？             查不到账号，成绩未知
+demo-c 最早漏了哪一关？       全部通关
+我漏了哪一关？                先问编号，不调用工具</pre>
+<p>每条问题单独运行一次。例如执行 <code>node demo.mjs "我漏了哪一关？"</code>。如果终端先打印了 readSave 和一个凭空出现的编号，就算最后一句在问你要编号，这次也算失败。代码只打印成功返回的工具结果，想检查被拒绝或报错的调用，还要对照每一步的 step.toolCalls。</p>
+<p><b>第一轮，学工具设计。</b>把 first 从返回值里删掉，保留 count，分别用 [1, 2, 3] 和 [1, 3, 4] 测一次。把两次工具输出并排放好。你能解释为什么正确答案不同、模型却拿到了相同的数据，就知道该改哪段代码了。</p>
+<p><b>第二轮，学上下文。</b>先问“demo-a 过了几关”，再启动一次脚本问“那他漏了哪一关”。两次启动之间没有共享消息，第二次理应追问。接着让 AI 把程序改成连续对话，带上上一轮确认过的编号，再试一次。最后换成 demo-b，检查助手有没有沿用上一个人的成绩。</p>
+<p><b>第三轮，学故障处理。</b>让工具临时返回 <code>{ error: "timeout" }</code>，再和 demo-b、demo-x 的结果对照。超时只说明这次没拿到数据。把“查询失败”“玩家不存在”“确实没通关”分开，是我会优先写进自动化测试的三条断言。</p>
+<p>学到这里，再考虑怎么把它接到真实业务。比如有人说“顺手帮我补过第二关”，这个示例只有查询工具，应该明确告诉用户无法修改。以后加写入能力，可以先把目标和变化做成预览，等用户确认后重新核对存档版本，执行完再读一次。只要试试在确认前自己玩过第二关，就知道为什么需要这一步。</p>
+<p>我判断自己有没有学会，会换一道题。比如“我买了三件东西，为什么只收到两个包裹？”这回先别写提示词。画出两种都符合描述、但处理办法不同的订单，再想想工具至少需要返回哪些字段。能设计出这个查询，换一个 SDK 也知道从哪里下手。</p>
+<p>延伸阅读　<a href="https://ai-sdk.dev/docs/agents/overview">AI SDK 的 Agent 循环</a> · <a href="https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling">工具定义与调用</a> · <a href="#eval">手记 06，怎样给 Agent 判分</a></p></article></details></section><div id="lab" class="bar"><h2>Playground</h2></div><div class="labs"><aside><small>02　/　WORKFLOW　 ·　 本地模拟</small><h2>一条过期的确认，能放行新任务吗？</h2><p id="flow" aria-live="polite"></p><button id="step">下一步 →</button></aside><aside><small>03　/　RETRY LAB</small><h2>第一次已写入，响应却丢了。</h2><p>模拟一次建单和一次重试。所有数据只在浏览器内存里，每次运行自动重置。</p><div class="row"><select id="policy" aria-label="重试策略"><option value="fresh">每次生成新键</option><option value="same">复用操作号</option></select><button id="run">运行实验 →</button></div><output id="result"></output></aside>
 </div><section id="past"><small>04　/　ARCHIVE</small><h2>前端与计算机基础</h2><div id="archive"><a href="https://github.com/agaion1110/willin_blog/tree/master/blog/src/文章/分类/Vue">Vue ↗</a><a href="https://github.com/agaion1110/willin_blog/tree/master/blog/src/文章/分类/js">JavaScript ↗</a><a href="https://github.com/agaion1110/willin_blog/tree/master/blog/src/文章/分类/AJAX">AJAX ↗</a><a href="https://github.com/agaion1110/willin_blog/tree/master/blog/src/文章/分类/Internet">网络协议 ↗</a><a href="https://github.com/agaion1110/willin_blog/tree/master/blog/src/文章/分类/前端工程化">构建工具 ↗</a><a href="https://github.com/agaion1110/willin_blog/tree/master/blog/src/文章/分类/算法">算法 ↗</a></div></section>
 </main><footer>Willin © 2026<a href="https://github.com/agaion1110/willin_blog">博客源码 ↗</a></footer>
 <script>
